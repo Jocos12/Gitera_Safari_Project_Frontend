@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "main": "Principal",
+    "dashboard": "Tableau de bord",
+    "analytics": "Analytique",
+    "inventory": "Inventaire",
+    "stock": "Stock",
+    "suppliers": "Fournisseurs",
+    "orders": "Ventes & commandes",
+    "deliveries": "Livraisons",
+    "invoices": "Factures",
+    "traceability": "Traçabilité",
+    "myOrders": "Mes commandes",
+    "myDebts": "Mes dettes",
+    "myDeliveries": "Mes livraisons",
+    "myInvoices": "Mes factures",
+    "debtsManager": "Dettes (manager)",
+    "users": "Utilisateurs",
+    "broadcast": "Diffusion",
+    "reports": "Rapports",
+    "notifications": "Notifications",
+    "settings": "Paramètres",
+    "profile": "Profil"
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "subtitleOps": "Vue opérationnelle — revenus, commandes, stock",
+    "titleCustomer": "Mon espace",
+    "subtitleCustomer": "TimberTrace IT — vue client",
+    "greetingMorning": "Bonjour, {{name}} 👋",
+    "greetingAfternoon": "Bon après-midi, {{name}} 👋",
+    "greetingEvening": "Bonsoir, {{name}} 👋",
+    "greetingNight": "Bonne nuit, {{name}} 👋",
+    "totalRevenue": "Revenu (total)",
+    "orders": "Commandes",
+    "pending": "En attente",
+    "customers": "Clients",
+    "trendVsMonth": "{{value}}% vs le mois dernier",
+    "trendNew": "Nouveau",
+    "lowStock": "Alertes stock bas",
+    "lowStockBadge": "Stock bas",
+    "lowStockHealthy": "✅ Tous les niveaux de stock sont corrects",
+    "chartRevenue": "Revenu dans le temps",
+    "chartOrdersStatus": "Commandes par statut",
+    "chartStockWood": "Stock par essence",
+    "chartTopCustomers": "Top 5 clients par revenu",
+    "totalOrdersCenter": "Total commandes",
+    "tooltipRevenue": "Revenu",
+    "recentOrders": "Commandes récentes",
+    "allOrders": "Voir toutes les commandes"
+  },
+  "orders": {
+    "status": {
+      "PENDING": "En attente",
+      "CONFIRMED": "Confirmée",
+      "PROCESSING": "En traitement",
+      "READY_FOR_DELIVERY": "Prête à livrer",
+      "DELIVERED": "Livrée",
+      "CANCELLED": "Annulée"
+    }
+  }
+}

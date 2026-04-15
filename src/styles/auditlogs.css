@@ -1,0 +1,129 @@
+.auditlog-filters {
+  margin-bottom: 14px;
+}
+
+.auditlog-recent {
+  margin-bottom: 14px;
+}
+
+.auditlog-recent__head h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.auditlog-recent__head p {
+  margin: 4px 0 12px;
+  color: var(--text2);
+  font-size: 12px;
+}
+
+.auditlog-recent__list {
+  display: grid;
+  gap: 8px;
+}
+
+.auditlog-recent__item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid var(--border, #dbe5de);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+}
+
+.auditlog-recent__time {
+  font-size: 12px;
+  color: var(--text2);
+  white-space: nowrap;
+}
+
+.auditlog-filters-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr;
+}
+
+.auditlog-input {
+  height: 40px;
+  border: 1px solid var(--border, #dbe5de);
+  border-radius: 10px;
+  padding: 0 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.auditlog-user-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.auditlog-user-sub {
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.auditlog-action-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 82px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.auditlog-action-badge.is-create { background: #dcfce7; color: #166534; }
+.auditlog-action-badge.is-update { background: #dbeafe; color: #1e40af; }
+.auditlog-action-badge.is-delete { background: #fee2e2; color: #991b1b; }
+.auditlog-action-badge.is-generate { background: #ede9fe; color: #5b21b6; }
+.auditlog-action-badge.is-login { background: #f1f5f9; color: #334155; }
+.auditlog-action-badge.is-send { background: #ffedd5; color: #9a3412; }
+.auditlog-action-badge.is-confirm { background: #d1fae5; color: #065f46; }
+.auditlog-action-badge.is-cancel { background: #ffe4e6; color: #9f1239; }
+.auditlog-action-badge.is-default { background: #e2e8f0; color: #334155; }
+
+.auditlog-entity {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.auditlog-details {
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.auditlog-details.expanded {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.auditlog-more {
+  margin-top: 6px;
+  border: none;
+  background: transparent;
+  color: #2d8c42;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+@media (max-width: 1100px) {
+  .auditlog-filters-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

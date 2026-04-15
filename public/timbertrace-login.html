@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TimberTrace IT – Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --forest-deep: #0a1f0e;
+      --lime: #4caf50;
+      --lime-bright: #6fcf73;
+      --white: #ffffff;
+      --white-80: rgba(255, 255, 255, 0.8);
+      --white-50: rgba(255, 255, 255, 0.5);
+      --white-20: rgba(255, 255, 255, 0.2);
+      --shadow-card: 0 32px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--forest-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.45;
+      animation: float 14s ease-in-out infinite;
+    }
+    .orb-1 { width: 700px; height: 700px; background: radial-gradient(circle, #1e6b2e, transparent 70%); top: -200px; left: -200px; }
+    .orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, #2d8c42, transparent 70%); bottom: -150px; right: -100px; animation-delay: -5s; }
+    .orb-3 { width: 400px; height: 400px; background: radial-gradient(circle, #133d1b, transparent 70%); top: 40%; left: 55%; animation-delay: -9s; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-40px) scale(1.05); }
+    }
+
+    .particles { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--lime-bright);
+      opacity: 0;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { opacity: 0; transform: translateY(-10px); }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.2; }
+      100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+    }
+
+    .trees {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .page {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 28px;
+      padding: 3rem 2.5rem 2.5rem;
+      box-shadow: var(--shadow-card);
+      animation: slideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Language: text only + underline on active — no pill, no default bg/border */
+    .lang-switch {
+      display: flex;
+      gap: 1.25rem;
+      justify-content: flex-end;
+      margin-bottom: 1.8rem;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+    }
+    .lang-btn {
+      background: none;
+      border: none;
+      border-radius: 0;
+      border-bottom: 2px solid transparent;
+      color: var(--white-50);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      padding: 4px 2px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .lang-btn:hover {
+      color: var(--white-80);
+    }
+    .lang-btn.active {
+      color: var(--white);
+      font-weight: 600;
+      border-bottom-color: var(--lime-bright);
+    }
+
+    .brand { text-align: center; margin-bottom: 2rem; }
+
+    .brand-logo-img {
+      display: block;
+      margin: 0 auto 1rem;
+      width: 92px;
+      height: 92px;
+      max-width: 92px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 6px;
+      box-sizing: border-box;
+      filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.3));
+    }
+
+    .brand-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.01em;
+      line-height: 1;
+    }
+    .brand-tag {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--lime-bright);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 0.35rem;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+    .divider-line { flex: 1; height: 1px; background: var(--white-20); }
+    .divider-text { font-size: 0.72rem; color: var(--white-50); letter-spacing: 0.1em; text-align: center; }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 1.6rem;
+      font-size: 0.72rem;
+      color: var(--white-50);
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 2.2rem 1.5rem 2rem; border-radius: 20px; }
+      .brand-name { font-size: 1.45rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="particles" id="particles"></div>
+  <svg class="trees" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 220" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="treeGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1e5c2a" stop-opacity=".7"/>
+        <stop offset="100%" stop-color="#0a1f0e" stop-opacity="1"/>
+      </linearGradient>
+    </defs>
+    <polygon points="0,220 60,80 120,220" fill="url(#treeGrad)"/>
+    <polygon points="40,220 110,40 180,220" fill="url(#treeGrad)"/>
+    <rect x="0" y="210" width="1440" height="10" fill="#0a1f0e"/>
+  </svg>
+
+  <div class="page">
+    <div class="card">
+      <div class="lang-switch">
+        <button type="button" class="lang-btn active" data-lang="en" onclick="setLang('en', this)">EN</button>
+        <button type="button" class="lang-btn" data-lang="fr" onclick="setLang('fr', this)">FR</button>
+      </div>
+
+      <div class="brand">
+        <img class="brand-logo-img" src="./logoGitera.jpeg" alt="Gitera Safari" />
+        <div class="brand-name">TimberTrace IT</div>
+        <div class="brand-tag" id="brandTag">Quality Wood · e-Wood Management</div>
+      </div>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-text" id="dividerText">e-Wood Management System — GITERA SAFARI Ltd</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <p class="footer-note">© 2026 GITERA SAFARI Ltd · TimberTrace IT</p>
+    </div>
+  </div>
+
+  <script>
+    const pContainer = document.getElementById('particles');
+    for (let i = 0; i < 28; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 4 + 2;
+      p.style.cssText = 'left:' + Math.random() * 100 + '%;width:' + size + 'px;height:' + size + 'px;animation-duration:' + (Math.random() * 14 + 8) + 's;animation-delay:' + Math.random() * 12 + 's;';
+      pContainer.appendChild(p);
+    }
+
+    const copy = {
+      en: { tag: 'Quality Wood · e-Wood Management', sub: 'e-Wood Management System — GITERA SAFARI Ltd' },
+      fr: { tag: 'Bois de qualité · Gestion e-Wood', sub: 'Système de gestion e-Wood — GITERA SAFARI Ltd' },
+    };
+
+    function setLang(lang, btn) {
+      document.querySelectorAll('.lang-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+      });
+      document.getElementById('brandTag').textContent = copy[lang].tag;
+      document.getElementById('dividerText').textContent = copy[lang].sub;
+    }
+  </script>
+</body>
+</html>

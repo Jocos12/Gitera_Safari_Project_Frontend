@@ -1,0 +1,343 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Gitera Safari — Contact page   (scoped under .gs-landing)
+   Structure: fixed nav → full-photo hero → white body → footer
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* 1 ─ Page root ─────────────────────────────────────────────────── */
+.gs-landing.gs-contact-page {
+  background: var(--gs-off-white, #f7f9f9);
+  min-height: 100vh;
+}
+
+/* 2 ─ Hero (photo behind, overlay on top) ───────────────────────── */
+.gs-contact-hero {
+  position: relative;
+  min-height: 68vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0;
+  overflow: hidden;
+  background: #0d3b2e; /* solid fallback while image loads */
+}
+
+/* full-bleed background photo — same technique as home page */
+.gs-contact-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  animation: gsContactZoom 22s ease-in-out infinite alternate;
+}
+
+@keyframes gsContactZoom {
+  from { transform: scale(1); }
+  to   { transform: scale(1.06); }
+}
+
+/* darkening gradient identical to home hero overlay */
+.gs-contact-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    170deg,
+    rgba(8, 34, 24, 0.62) 0%,
+    rgba(13, 59, 46, 0.48) 42%,
+    rgba(6, 26, 18, 0.72) 100%
+  );
+  pointer-events: none;
+}
+
+/* subtle diagonal texture */
+.gs-contact-hero-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 60px,
+    rgba(255, 255, 255, 0.012) 60px,
+    rgba(255, 255, 255, 0.012) 61px
+  );
+}
+
+/* floating accent glows */
+.gs-contact-hero-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: gsGlowFloat 10s ease-in-out infinite;
+}
+.gs-contact-hero-glow--a {
+  width: 440px; height: 440px;
+  top: -80px; right: 6%;
+  background: radial-gradient(circle, rgba(40,168,110,.22) 0%, transparent 68%);
+}
+.gs-contact-hero-glow--b {
+  width: 280px; height: 280px;
+  bottom: -40px; left: 4%;
+  background: radial-gradient(circle, rgba(40,168,110,.15) 0%, transparent 65%);
+  animation-delay: -4s;
+}
+@keyframes gsGlowFloat {
+  0%,100% { transform: translate(0,0) scale(1); }
+  50%      { transform: translate(10px,-20px) scale(1.04); }
+}
+
+/* hero text block */
+.gs-contact-hero-inner {
+  position: relative;
+  z-index: 3;
+  padding: 0 80px 56px;
+  max-width: 820px;
+  opacity: 0;
+  animation: gsHeroIn 1s cubic-bezier(0.16,1,0.3,1) 0.25s forwards;
+}
+
+@keyframes gsHeroIn {
+  from { opacity: 0; transform: translateY(32px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* pill badge */
+.gs-contact-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(40,168,110,.18);
+  border: 1px solid rgba(40,168,110,.42);
+  color: rgba(255,255,255,.9);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  padding: 7px 18px;
+  border-radius: 100px;
+  margin-bottom: 22px;
+}
+
+.gs-contact-hero-dot {
+  width: 7px; height: 7px;
+  background: #28a86e;
+  border-radius: 50%;
+  animation: gsDot 2s ease-in-out infinite;
+}
+@keyframes gsDot {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%      { opacity:.6; transform:scale(1.3); }
+}
+
+.gs-contact-hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 5.5vw, 64px);
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.08;
+  margin: 0 0 18px;
+}
+
+.gs-contact-hero-sub {
+  font-size: 16.5px;
+  font-weight: 300;
+  color: rgba(255,255,255,.72);
+  line-height: 1.7;
+  margin: 0;
+  max-width: 520px;
+}
+
+/* thin bottom strip (wave) transition to white */
+.gs-contact-hero-wave {
+  position: absolute;
+  bottom: -1px;
+  left: 0; right: 0;
+  z-index: 4;
+  line-height: 0;
+}
+.gs-contact-hero-wave svg {
+  display: block;
+  width: 100%;
+}
+
+/* 3 ─ Body (white) ──────────────────────────────────────────────── */
+.gs-contact-body {
+  background: var(--gs-off-white, #f7f9f9);
+  padding: 72px 80px 100px;
+}
+
+.gs-contact-body-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 40px;
+  align-items: start;
+}
+
+/* 4 ─ Form card ─────────────────────────────────────────────────── */
+.gs-contact-form-card {
+  background: #fff;
+  border-radius: 22px;
+  padding: 44px 42px 48px;
+  border: 1px solid var(--gs-border, rgba(21,87,64,.1));
+  box-shadow: 0 8px 36px rgba(21,87,64,.07);
+  transition: box-shadow 0.35s ease, transform 0.35s ease;
+}
+.gs-contact-form-card:hover {
+  box-shadow: 0 16px 52px rgba(21,87,64,.1);
+  transform: translateY(-2px);
+}
+
+.gs-contact-form-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--gs-text-dark, #0a2e20);
+  margin: 0 0 8px;
+}
+.gs-contact-form-hint {
+  font-size: 13.5px;
+  color: var(--gs-text-mid, #3d6654);
+  margin: 0 0 30px;
+  line-height: 1.5;
+}
+
+.gs-contact-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 600px) {
+  .gs-contact-form-row { grid-template-columns: 1fr; }
+}
+
+.gs-contact-textarea { min-height: 140px; resize: vertical; }
+.gs-contact-submit { margin-top: 8px; }
+
+.gs-contact-toast {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  animation: gsToast 0.4s ease;
+}
+.gs-contact-toast--ok {
+  background: #ecfdf3;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+@keyframes gsToast {
+  from { opacity:0; transform:translateY(6px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* 5 ─ Sidebar info cards ────────────────────────────────────────── */
+.gs-contact-side {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.gs-contact-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 26px 24px;
+  border: 1px solid var(--gs-border, rgba(21,87,64,.1));
+  box-shadow: 0 4px 20px rgba(21,87,64,.06);
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.55s ease, transform 0.55s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.gs-contact-card.gs-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.gs-contact-card:hover {
+  box-shadow: 0 12px 38px rgba(21,87,64,.1);
+  border-color: rgba(40,168,110,.28);
+  transform: translateY(-4px);
+}
+
+.gs-contact-card-icon {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  background: var(--gs-green-ultra, #ebf8f1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  color: var(--gs-green-mid, #1e7a52);
+  transition: background 0.3s;
+}
+.gs-contact-card:hover .gs-contact-card-icon {
+  background: var(--gs-green-mid, #1e7a52);
+  color: #fff;
+}
+.gs-contact-card-icon svg {
+  width: 22px; height: 22px;
+  stroke: currentColor; fill: none; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+.gs-contact-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px; font-weight: 700;
+  color: var(--gs-text-dark, #0a2e20);
+  margin: 0 0 8px;
+}
+.gs-contact-card p,
+.gs-contact-card a {
+  font-size: 14px;
+  color: var(--gs-text-mid, #3d6654);
+  line-height: 1.55; margin: 0;
+}
+.gs-contact-card a {
+  color: var(--gs-green-mid, #1e7a52);
+  font-weight: 600; text-decoration: none;
+}
+.gs-contact-card a:hover { text-decoration: underline; }
+
+/* Rwanda map placeholder */
+.gs-contact-map {
+  border-radius: 16px;
+  min-height: 180px;
+  background: linear-gradient(145deg, #ebf8f1 0%, #d1fae5 100%);
+  border: 1px solid var(--gs-border, rgba(21,87,64,.1));
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 24px 20px;
+  color: var(--gs-green-deep, #155740);
+  font-size: 14px; font-weight: 500;
+  opacity: 0; transform: scale(0.97);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.gs-contact-map.gs-visible { opacity:1; transform:scale(1); }
+
+/* 6 ─ Back link ─────────────────────────────────────────────────── */
+.gs-contact-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 36px;
+  font-size: 14px; font-weight: 600;
+  color: var(--gs-green-mid, #1e7a52);
+  text-decoration: none;
+  transition: gap 0.2s ease, color 0.2s ease;
+}
+.gs-contact-back:hover {
+  gap: 12px;
+  color: var(--gs-green-dark, #0d3b2e);
+}
+
+/* 7 ─ Responsive ─────────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .gs-contact-body-inner {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .gs-contact-hero { min-height: 55vh; }
+  .gs-contact-hero-inner { padding: 0 28px 44px; }
+  .gs-contact-body { padding: 52px 28px 80px; }
+}

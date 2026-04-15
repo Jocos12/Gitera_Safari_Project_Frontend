@@ -1,0 +1,132 @@
+.users-table-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.users-table-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.users-table-count {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  background: rgba(22, 163, 74, 0.15);
+  color: #166534;
+}
+
+.users-row:hover {
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.users-name-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.users-name-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #14532d, #16a34a);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.users-name-avatar--photo {
+  padding: 0;
+  overflow: hidden;
+  background: var(--border, #e2e8f0);
+}
+
+.users-name-avatar--photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.users-actions-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.users-actions-wrap.users-actions-icons {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.users-actions-th {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+  vertical-align: middle;
+}
+
+.btn-icon-action {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.btn-icon-action i {
+  font-size: 14px;
+  line-height: 1;
+}
+
+a.btn-icon-action {
+  text-decoration: none;
+}
+
+.users-pagination {
+  gap: 12px;
+}
+
+.users-page-btn {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-width: 92px;
+  height: 36px;
+  font-weight: 700;
+  background: var(--card);
+  color: var(--text);
+  transition: all 0.15s ease;
+}
+
+.users-page-btn:hover:not(:disabled) {
+  border-color: #16a34a;
+  color: #166534;
+  transform: translateY(-1px);
+}
+
+.users-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.users-page-meta {
+  font-weight: 600;
+}
+

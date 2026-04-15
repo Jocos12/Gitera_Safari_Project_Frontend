@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "main": "Main",
+    "dashboard": "Dashboard",
+    "analytics": "Analytics",
+    "inventory": "Inventory",
+    "stock": "Stock",
+    "suppliers": "Suppliers",
+    "orders": "Orders & Sales",
+    "deliveries": "Deliveries",
+    "invoices": "Invoices",
+    "traceability": "Traceability",
+    "myOrders": "My orders",
+    "myDebts": "My debts",
+    "myDeliveries": "My deliveries",
+    "myInvoices": "My invoices",
+    "debtsManager": "Debts (manager)",
+    "users": "Users",
+    "broadcast": "Broadcast",
+    "reports": "Reports",
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "profile": "Profile"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitleOps": "Operational view — revenue, orders, stock",
+    "titleCustomer": "My workspace",
+    "subtitleCustomer": "TimberTrace IT — customer view",
+    "greetingMorning": "Good morning, {{name}} 👋",
+    "greetingAfternoon": "Good afternoon, {{name}} 👋",
+    "greetingEvening": "Good evening, {{name}} 👋",
+    "greetingNight": "Good night, {{name}} 👋",
+    "totalRevenue": "Total revenue",
+    "orders": "Orders",
+    "pending": "Pending",
+    "customers": "Customers",
+    "trendVsMonth": "{{value}}% vs last month",
+    "trendNew": "New",
+    "lowStock": "Low stock alerts",
+    "lowStockBadge": "Low stock",
+    "lowStockHealthy": "✅ All stock levels are healthy",
+    "chartRevenue": "Revenue over time",
+    "chartOrdersStatus": "Orders by status",
+    "chartStockWood": "Stock by wood type",
+    "chartTopCustomers": "Top 5 customers by revenue",
+    "totalOrdersCenter": "Total orders",
+    "tooltipRevenue": "Revenue",
+    "recentOrders": "Recent orders",
+    "allOrders": "View all orders"
+  },
+  "orders": {
+    "status": {
+      "PENDING": "Pending",
+      "CONFIRMED": "Confirmed",
+      "PROCESSING": "Processing",
+      "READY_FOR_DELIVERY": "Ready for delivery",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    }
+  }
+}
