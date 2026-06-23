@@ -8,6 +8,26 @@ export function toNumber(v: string | number | null | undefined): number {
 }
 
 /** RWF with locale-aware grouping and symbol. */
+export function formatReportCurrency(amount: string | number | null | undefined): string {
+  const n = toNumber(amount);
+  return `${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} RWF`;
+}
+
+/** Report dates: "15 Jun 2026 22:27" in Africa/Kigali. */
+export function formatReportDateTime(iso: string | null | undefined): string {
+  if (!iso) return '\u2014';
+  const d = new Date(iso.includes('T') ? iso : iso.replace(' ', 'T'));
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Africa/Kigali',
+  }).format(d);
+}
+
 export function formatCurrencyAmount(locale: Locale, amount: string | number | null | undefined): string {
   const n = toNumber(amount);
   return new Intl.NumberFormat(locale === 'fr' ? 'fr-RW' : 'en-RW', {

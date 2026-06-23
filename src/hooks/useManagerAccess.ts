@@ -10,8 +10,8 @@ function rowFor(
 }
 
 /**
- * ADMIN: full access. MANAGER without saved credentials: full access (legacy).
- * MANAGER with credentials: use flags; ADD/EDIT/DELETE require VIEW.
+ * ADMIN: full access. MANAGER: use saved/default permission rows.
+ * Empty permissions mean no module access; ADD/EDIT/DELETE require VIEW.
  */
 export function useManagerAccess(module: ManagerPermissionModule) {
   const { user } = useAuth();
@@ -38,11 +38,11 @@ export function useManagerAccess(module: ManagerPermissionModule) {
     const rows = user.managerPermissions;
     if (rows == null || rows.length === 0) {
       return {
-        restricted: false,
-        canView: true,
-        canAdd: true,
-        canEdit: true,
-        canDelete: true,
+        restricted: true,
+        canView: false,
+        canAdd: false,
+        canEdit: false,
+        canDelete: false,
       };
     }
     const r = rowFor(rows, module);

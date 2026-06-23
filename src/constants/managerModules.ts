@@ -21,6 +21,7 @@ export function managerModuleForPath(pathname: string): ManagerPermissionModule 
   if (p.startsWith('/app/inventory')) return 'INVENTORY';
   if (p.startsWith('/app/stock')) return 'STOCK';
   if (p.startsWith('/app/suppliers')) return 'SUPPLIERS';
+  if (p.startsWith('/app/supplier-receipts')) return 'SUPPLIERS';
   if (p.startsWith('/app/orders')) return 'ORDERS_SALES';
   if (p.startsWith('/app/pre-orders')) return 'PRE_ORDERS';
   if (p.startsWith('/app/payments')) return 'PAYMENTS';

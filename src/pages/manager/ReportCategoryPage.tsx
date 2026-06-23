@@ -13,6 +13,7 @@ import {
 import { ReportFilterBar } from './reports/ReportFilterBar';
 import { ReportLayout } from './reports/ReportLayout';
 import { ReportSummaryCards } from './reports/ReportSummaryCards';
+import { ReportGroupedTable } from './reports/ReportGroupedTable';
 import { ReportTable } from './reports/ReportTable';
 import { useReportTranslations } from './reports/useReportTranslations';
 import type { ReportLang } from './reports/useReportTranslations';
@@ -65,7 +66,14 @@ export function ReportCategoryPage() {
   const lang: ReportLang = locale === 'fr' ? 'fr' : 'en';
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
-  const [data, setData] = useState<ReportResponse>({ summary: {}, rows: [], generatedAt: '', period: '', language: 'fr' });
+  const [data, setData] = useState<ReportResponse>({
+    summary: {},
+    data: [],
+    rows: [],
+    generatedAt: '',
+    period: '',
+    language: 'fr',
+  });
   const tr = useReportTranslations(lang);
   const categoryLabel = useMemo(() => {
     const mapFr: Record<string, string> = {
@@ -165,6 +173,12 @@ export function ReportCategoryPage() {
       <div className="card">
         {loading ? (
           <p className="muted">{tr.loading}</p>
+        ) : data.data && data.data.length > 0 ? (
+          <ReportGroupedTable
+            groups={data.data}
+            noDataLabel={tr.noData}
+            wide={category === 'stock-movements'}
+          />
         ) : (
           <ReportTable rows={data.rows} noDataLabel={tr.noData} wide={category === 'stock-movements'} />
         )}

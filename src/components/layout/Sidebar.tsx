@@ -14,6 +14,7 @@ type NavLabelKey =
   | 'inventory'
   | 'stock'
   | 'suppliers'
+  | 'supplierReceipts'
   | 'orders'
   | 'preOrders'
   | 'newOrder'
@@ -69,6 +70,13 @@ const ITEMS: Item[] = [
   { to: '/app/inventory', icon: 'fa-boxes-stacked', labelKey: 'inventory', roles: ['ADMIN', 'MANAGER'], managerModule: 'INVENTORY' },
   { to: '/app/stock', icon: 'fa-warehouse', labelKey: 'stock', roles: ['ADMIN', 'MANAGER'], managerModule: 'STOCK' },
   { to: '/app/suppliers', icon: 'fa-truck', labelKey: 'suppliers', roles: ['ADMIN', 'MANAGER'], managerModule: 'SUPPLIERS' },
+  {
+    to: '/app/supplier-receipts',
+    icon: 'fa-receipt',
+    labelKey: 'supplierReceipts',
+    roles: ['ADMIN', 'MANAGER'],
+    managerModule: 'SUPPLIERS',
+  },
   { to: '/app/orders', icon: 'fa-file-invoice', labelKey: 'orders', roles: ['ADMIN', 'MANAGER'], managerModule: 'ORDERS_SALES' },
   { to: '/app/pre-orders', icon: 'fa-clock', labelKey: 'preOrders', roles: ['ADMIN', 'MANAGER'], managerModule: 'PRE_ORDERS' },
   { to: '/app/payments', icon: 'fa-money-bill-wave', labelKey: 'payments', roles: ['ADMIN', 'MANAGER'], managerModule: 'PAYMENTS' },

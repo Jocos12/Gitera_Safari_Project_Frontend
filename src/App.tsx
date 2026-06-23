@@ -11,6 +11,7 @@ import { DashboardPage } from '@/pages/DashboardPage';
 import { InventoryPage } from '@/pages/manager/InventoryPage';
 import { StockPage } from '@/pages/manager/StockPage';
 import { SuppliersPage } from '@/pages/manager/SuppliersPage';
+import { SupplierReceiptsPage } from '@/pages/manager/SupplierReceiptsPage';
 import { OrdersPage } from '@/pages/manager/OrdersPage';
 import { PreOrdersPage } from '@/pages/manager/PreOrdersPage';
 import { OrderDetailPage } from '@/pages/manager/OrderDetailPage';
@@ -88,6 +89,7 @@ export default function App() {
                   <Route path="inventory/:productId" element={<InventoryPage />} />
                   <Route path="stock" element={<StockPage />} />
                   <Route path="suppliers" element={<SuppliersPage />} />
+                  <Route path="supplier-receipts" element={<SupplierReceiptsPage />} />
                   <Route path="orders" element={<OrdersPage />} />
                   <Route path="pre-orders" element={<PreOrdersPage />} />
                   <Route path="orders/:id" element={<OrderDetailPage />} />

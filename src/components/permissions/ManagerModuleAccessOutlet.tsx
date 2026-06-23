@@ -8,7 +8,7 @@ function canView(permissions: { module: ManagerPermissionModule; canView: boolea
 }
 
 /**
- * Blocks direct URL access when a manager has custom credentials and lacks VIEW or hits non-module staff pages.
+ * Blocks direct URL access when a manager lacks VIEW or hits non-module staff pages.
  */
 export function ManagerModuleAccessOutlet() {
   const { user } = useAuth();
@@ -20,7 +20,7 @@ export function ManagerModuleAccessOutlet() {
 
   const rows = user.managerPermissions;
   if (rows == null || rows.length === 0) {
-    return <Outlet />;
+    return <Navigate to="/app/dashboard" replace />;
   }
 
   const mod = managerModuleForPath(pathname);

@@ -191,7 +191,7 @@ export interface UserResponse {
   lastLoginAt?: string | null;
   customerProfile?: CustomerProfileResponse | null;
   /**
-   * MANAGER only: set when admin saved credentials. {@code undefined}/null = legacy full access in UI.
+   * MANAGER only: default rows are returned by backend; null/empty means no module access in UI.
    */
   managerPermissions?: ManagerPermissionRow[] | null;
 }
@@ -591,6 +591,103 @@ export interface StockBatchResponse {
   createdById?: number | null;
   updatedByUsername?: string | null;
   updatedById?: number | null;
+}
+
+export interface TraceabilityMovement {
+  date: string;
+  type: string;
+  quantity: string | number;
+  reason?: string | null;
+  doneBy?: string | null;
+  qtyBefore?: string | number | null;
+  qtyAfter?: string | number | null;
+}
+
+export interface TraceabilityPayment {
+  paymentId: string;
+  date: string;
+  amount: string | number;
+  method?: string | null;
+}
+
+export interface TraceabilityDelivery {
+  deliveryId?: string | null;
+  deliveryDate?: string | null;
+  deliveredQuantity?: string | number | null;
+  proofUrl?: string | null;
+  status?: string | null;
+  reached?: boolean;
+}
+
+export interface TraceabilityInvoice {
+  invoiceId?: string | null;
+  issueDate?: string | null;
+  dueDate?: string | null;
+  amount?: string | number | null;
+  status?: string | null;
+  reached?: boolean;
+}
+
+export interface TraceabilityOrder {
+  orderDbId?: number;
+  orderId: string;
+  customerName?: string | null;
+  date: string;
+  quantity: string | number;
+  unitPrice: string | number;
+  lineTotal: string | number;
+  delivery?: TraceabilityDelivery | null;
+  payments?: TraceabilityPayment[];
+  invoice?: TraceabilityInvoice | null;
+}
+
+export interface BatchLifecycleResponse {
+  batch: {
+    id: number;
+    batchId: string;
+    productName?: string | null;
+    woodType?: string | null;
+    species?: string | null;
+    supplierName?: string | null;
+    receivedDate?: string | null;
+    initialQty: string | number;
+    availableQty: string | number;
+    status: string;
+    unitCost?: string | number | null;
+    totalCost?: string | number | null;
+  };
+  reception: {
+    supplierName?: string | null;
+    dateReceived?: string | null;
+    quantityReceived: string | number;
+    unitPrice: string | number;
+    totalCost: string | number;
+    batchReference: string;
+    reached: boolean;
+  };
+  stockEntry: {
+    date?: string | null;
+    location?: string | null;
+    batchNumber?: string | null;
+    quantityAtEntry: string | number;
+    reached: boolean;
+  };
+  movements: TraceabilityMovement[];
+  orders: TraceabilityOrder[];
+  summary: {
+    totalReceived: string | number;
+    totalSold: string | number;
+    remaining: string | number;
+    totalRevenue: string | number;
+    totalCost: string | number;
+    profit: string | number;
+    outstandingPayments: string | number;
+  };
+  charts: {
+    quantityFlow: { label: string; date?: string; value: string | number; series?: string }[];
+    revenueBreakdown: { name: string; value: string | number; percent: string | number }[];
+    stockHistory: { label: string; date?: string; value: string | number; series?: string }[];
+  };
 }
 
 /** GET /api/v1/manager/stock/dashboard */
@@ -1228,8 +1325,19 @@ export interface AnalyticsResponse {
   actionsByRole: LabelValueRow[];
 }
 
+export interface ReportGroup {
+  groupLabel: string;
+  rows: Record<string, unknown>[];
+  subtotal?: {
+    count?: number;
+    amount?: number | string;
+    amountFormatted?: string;
+  };
+}
+
 export interface ReportResponse {
   summary: Record<string, unknown>;
+  data?: ReportGroup[];
   rows: Record<string, unknown>[];
   generatedAt: string;
   period: string;

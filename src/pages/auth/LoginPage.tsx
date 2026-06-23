@@ -54,7 +54,8 @@ export function LoginPage() {
     try {
       const res = await api.verifyOtp(email.trim(), otp.trim());
       if (!res.accessToken || !res.refreshToken || !res.user) {
-        setErr(t('auth.serverIncomplete'));
+        setErr(res.message || t('auth.serverIncomplete'));
+        setStep('cred');
         return;
       }
       setSession(res.accessToken, res.refreshToken, res.user);
