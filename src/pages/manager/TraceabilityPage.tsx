@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import * as api from '@/api/api';
 import { apiErrorMessage } from '@/api/client';
-import type { StockBatchResponse, StockMovement } from '@/api/types';
+import type { BatchLifecycleResponse, StockBatchResponse } from '@/api/types';
 import { useI18n } from '@/i18n/I18nContext';
+import { BatchAnalyticsCharts } from './traceability/BatchAnalyticsCharts';
+import { BatchSummaryCard } from './traceability/BatchSummaryCard';
+import { LifecycleTimeline } from './traceability/LifecycleTimeline';
+import '@/styles/traceability.css';
 
 function toNum(v: unknown): number {
   const n = Number(v ?? 0);
@@ -18,13 +22,13 @@ export function TraceabilityPage() {
   const [q, setQ] = useState('');
   const [rows, setRows] = useState<StockBatchResponse[]>([]);
   const [err, setErr] = useState('');
-  const [selected, setSelected] = useState<StockBatchResponse | null>(null);
-  const [moves, setMoves] = useState<StockMovement[]>([]);
+  const [lifecycle, setLifecycle] = useState<BatchLifecycleResponse | null>(null);
+  const [selectedBatch, setSelectedBatch] = useState<StockBatchResponse | null>(null);
   const [sortBy, setSortBy] = useState<'receivedDate' | 'quantityAvailable' | 'batchNumber'>('receivedDate');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [loading, setLoading] = useState(false);
+  const [lifecycleLoading, setLifecycleLoading] = useState(false);
   const [batchOptions, setBatchOptions] = useState<StockBatchResponse[]>([]);
-  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -37,20 +41,33 @@ export function TraceabilityPage() {
     })();
   }, []);
 
+  async function loadLifecycle(batch: StockBatchResponse) {
+    setSelectedBatch(batch);
+    setLifecycleLoading(true);
+    setErr('');
+    try {
+      const data = await api.getBatchFullLifecycle(batch.id);
+      setLifecycle(data);
+    } catch (ex) {
+      setLifecycle(null);
+      setErr(apiErrorMessage(ex));
+    } finally {
+      setLifecycleLoading(false);
+    }
+  }
+
   async function search(e: React.FormEvent) {
     e.preventDefault();
     const term = q.trim();
     if (!term) return;
     setErr('');
     setLoading(true);
-    setSelected(null);
-    setMoves([]);
+    setLifecycle(null);
+    setSelectedBatch(null);
     try {
       const exact = await api.getStockBatchByNumber(term);
       setRows([exact]);
-      setSelected(exact);
-      const mv = await api.stockMovements(exact.id, 0, 100);
-      setMoves(asArray<StockMovement>(mv?.content));
+      await loadLifecycle(exact);
     } catch {
       try {
         const page = await api.listStockBatches({ page: 0, size: 300 });
@@ -64,23 +81,14 @@ export function TraceabilityPage() {
           );
         });
         setRows(filtered);
+        if (filtered.length === 1) {
+          await loadLifecycle(filtered[0]);
+        }
       } catch (ex) {
         setErr(apiErrorMessage(ex));
       }
     } finally {
       setLoading(false);
-    }
-  }
-
-  async function selectBatch(batch: StockBatchResponse) {
-    setSelected(batch);
-    setModalOpen(true);
-    setErr('');
-    try {
-      const mv = await api.stockMovements(batch.id, 0, 100);
-      setMoves(asArray<StockMovement>(mv?.content));
-    } catch (ex) {
-      setErr(apiErrorMessage(ex));
     }
   }
 
@@ -108,6 +116,7 @@ export function TraceabilityPage() {
           <p>{t('traceability.subtitle')}</p>
         </div>
       </div>
+
       <div className="card">
         <form onSubmit={search} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <select
@@ -146,78 +155,52 @@ export function TraceabilityPage() {
         {err && <p className="err">{err}</p>}
       </div>
 
-      <div className="card table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>{t('stock.batch')}</th>
-              <th>{t('stock.product')}</th>
-              <th>{t('stock.supplier')}</th>
-              <th>{t('stock.available')}</th>
-              <th>{t('stock.received')}</th>
-              <th>{t('common.actions')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sortedRows.map((b) => (
-              <tr key={b.id}>
-                <td>{b.batchNumber}</td>
-                <td>{b.woodProductName ?? '—'}</td>
-                <td>{b.supplierName ?? '—'}</td>
-                <td>{b.quantityAvailable ?? '0'}</td>
-                <td>{b.receivedDate?.slice(0, 10) ?? '—'}</td>
-                <td>
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => selectBatch(b)}>
-                    {t('stock.view')}
-                  </button>
-                </td>
+      {sortedRows.length > 1 && (
+        <div className="card table-wrap trace-results-table">
+          <table>
+            <thead>
+              <tr>
+                <th>{t('stock.batch')}</th>
+                <th>{t('stock.product')}</th>
+                <th>{t('stock.supplier')}</th>
+                <th>{t('stock.available')}</th>
+                <th>{t('stock.received')}</th>
+                <th>{t('common.actions')}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        {sortedRows.length === 0 && !loading && <p className="muted">{t('common.noData')}</p>}
-      </div>
-
-      <div className={`modal-overlay ${modalOpen ? 'open' : ''}`} onClick={() => setModalOpen(false)}>
-        {selected && (
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-          <div className="card-header">
-            <div>
-              <div className="card-title">{selected.batchNumber}</div>
-              <div className="card-sub">
-                {selected.woodProductName ?? '—'} · {selected.supplierName ?? '—'}
-              </div>
-            </div>
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => setModalOpen(false)}>
-              {t('common.close')}
-            </button>
-          </div>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>{t('traceability.movementType')}</th>
-                  <th>{t('traceability.movementQty')}</th>
-                  <th>{t('traceability.movementDate')}</th>
-                  <th>{t('traceability.reason')}</th>
+            </thead>
+            <tbody>
+              {sortedRows.map((b) => (
+                <tr key={b.id} className={selectedBatch?.id === b.id ? 'active-row' : undefined}>
+                  <td className="cell-mono">{b.batchNumber}</td>
+                  <td>{b.woodProductName ?? '—'}</td>
+                  <td>{b.supplierName ?? '—'}</td>
+                  <td>{b.quantityAvailable ?? '0'}</td>
+                  <td>{b.receivedDate?.slice(0, 10) ?? '—'}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() => void loadLifecycle(b)}
+                    >
+                      {t('traceability.viewLifecycle')}
+                    </button>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {moves.map((m: any) => (
-                  <tr key={m.id}>
-                    <td>{m.movementType ?? '—'}</td>
-                    <td>{m.quantity ?? '—'}</td>
-                    <td>{String(m.movementDate ?? '').slice(0, 19).replace('T', ' ')}</td>
-                    <td>{m.reason ?? '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {moves.length === 0 && <p className="muted">{t('stock.no_movements')}</p>}
+              ))}
+            </tbody>
+          </table>
         </div>
-        )}
-      </div>
+      )}
+
+      {lifecycleLoading && <p className="muted">{t('traceability.loadingLifecycle')}</p>}
+
+      {lifecycle && !lifecycleLoading && (
+        <>
+          <BatchSummaryCard lifecycle={lifecycle} />
+          <LifecycleTimeline lifecycle={lifecycle} />
+          <BatchAnalyticsCharts lifecycle={lifecycle} />
+        </>
+      )}
     </>
   );
 }

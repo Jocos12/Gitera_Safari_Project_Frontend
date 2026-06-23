@@ -24,15 +24,19 @@ function formatKpiValue(
 
   if (ks === 'generated' || ks === 'generatedat') {
     const s = String(value).trim();
+    if (s.match(/\d{2} \w{3} \d{4}/)) {
+      return s;
+    }
     const iso = s.includes('T') ? s : s.replace(' ', 'T');
     const d = new Date(iso);
     if (!Number.isNaN(d.getTime())) {
-      return new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', {
+      return new Intl.DateTimeFormat('en-GB', {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
+        timeZone: 'Africa/Kigali',
       }).format(d);
     }
   }
@@ -41,12 +45,16 @@ function formatKpiValue(
     ks.includes('amount') ||
     ks.includes('revenue') ||
     ks === 'totalpaid' ||
-    ks === 'outstandingdebt'
+    ks === 'outstandingdebt' ||
+    ks.includes('formatted')
   ) {
     const num = Number(value);
-    if (!Number.isNaN(num)) {
+    if (!Number.isNaN(num) && typeof value === 'number') {
       if (num === 0 && category === 'stock-movements') return null;
-      return `${num.toLocaleString(locale === 'fr' ? 'fr-RW' : 'en-RW')} RWF`;
+      return `${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} RWF`;
+    }
+    if (typeof value === 'string' && value.includes('RWF')) {
+      return value;
     }
   }
 
@@ -77,31 +85,21 @@ export function ReportSummaryCards({
   };
 
   if (category === 'stock-movements') {
-    if (summary.totalMovements !== undefined && summary.totalMovements !== null) {
-      tryAdd('totalMovements', 'reports.kpi.totalMovements');
-    } else {
-      tryAdd('totalRows', 'reports.kpi.totalMovements');
-    }
+    tryAdd('totalMovements', 'reports.kpi.totalMovements');
+    if (!cards.length) tryAdd('totalCount', 'reports.kpi.totalRows');
   } else {
-    tryAdd('totalRows', 'reports.kpi.totalRows');
-    tryAdd('totalAmount', 'reports.kpi.totalAmount');
+    tryAdd('totalCount', 'reports.kpi.totalRows');
+    if (!cards.some((c) => c.key === 'totalCount')) tryAdd('totalRows', 'reports.kpi.totalRows');
+    tryAdd('totalAmountFormatted', 'reports.kpi.totalAmount');
+    if (!cards.some((c) => c.key.includes('totalAmount'))) tryAdd('totalAmount', 'reports.kpi.totalAmount');
   }
 
-  const dateKey = summary.generatedAt !== undefined && summary.generatedAt !== null ? 'generatedAt' : 'generated';
-  tryAdd(dateKey, 'reports.kpi.generatedOn');
-
-  for (const k of Object.keys(summary)) {
-    if (cards.length >= 4) break;
-    if (cards.some((c) => c.key === k)) continue;
-    if (category === 'stock-movements' && k === 'totalAmount') continue;
-    if (category === 'stock-movements' && k === 'totalRows' && cards.some((c) => c.key === 'totalMovements')) continue;
-    if (k === 'generated' && dateKey === 'generatedAt') continue;
-    tryAdd(k, `reports.kpi.${k}`);
-  }
+  tryAdd('generatedAt', 'reports.kpi.generatedOn');
+  if (!cards.some((c) => c.key === 'generatedAt')) tryAdd('generated', 'reports.kpi.generatedOn');
 
   return (
     <div className="reports-kpis">
-      {cards.slice(0, 4).map((c) => (
+      {cards.slice(0, 3).map((c) => (
         <div className="card" key={c.key}>
           <p className="muted" style={{ margin: 0 }}>
             {c.label}

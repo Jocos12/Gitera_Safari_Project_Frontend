@@ -23,7 +23,8 @@ export function RegisterPage() {
     tinNumber: '',
     preferredPaymentMethod: 'CASH' as PaymentMethod,
   });
-  const [step, setStep] = useState<'form' | 'pending'>('form');
+  const [step, setStep] = useState<'form' | 'otp' | 'pending'>('form');
+  const [otp, setOtp] = useState('');
   const [err, setErr] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -47,17 +48,41 @@ export function RegisterPage() {
     setLoading(true);
     try {
       await api.register({ ...form });
-      setStep('pending');
+      setStep('otp');
     } catch (ex) {
       const msg = apiErrorMessage(ex);
       // Highlight email field if address is already registered
-      if (msg.toLowerCase().includes('email') && msg.toLowerCase().includes('exist')) {
+      const lower = msg.toLowerCase();
+      if (lower.includes('email') && (lower.includes('exist') || lower.includes('already in use'))) {
         setFieldErrors((prev) => ({ ...prev, email: msg }));
       } else {
         setErr(msg);
       }
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function submitOtp(e: React.FormEvent) {
+    e.preventDefault();
+    setErr('');
+    setLoading(true);
+    try {
+      await api.verifyOtp(form.email.trim(), otp.trim());
+      setStep('pending');
+    } catch (ex) {
+      setErr(apiErrorMessage(ex));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function resendOtp() {
+    setErr('');
+    try {
+      await api.resendOtp(form.email.trim(), 'EMAIL_VERIFY');
+    } catch (ex) {
+      setErr(apiErrorMessage(ex));
     }
   }
 
@@ -193,6 +218,37 @@ export function RegisterPage() {
               {t('auth.registerHaveAccount')}
             </p>
             <AuthSignInButton />
+          </form>
+        ) : step === 'otp' ? (
+          <form onSubmit={submitOtp}>
+            <h1 style={{ fontFamily: "'Syne',sans-serif", fontSize: 22, fontWeight: 800, marginBottom: 12 }}>
+              {t('auth.otpTitle')}
+            </h1>
+            <p className="muted" style={{ marginBottom: 18, lineHeight: 1.7 }}>
+              {t('auth.otpHint', { email: form.email })}
+            </p>
+            <div className="form-group">
+              <label>{t('auth.otpLabel')}</label>
+              <input
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                required
+              />
+            </div>
+            {err && (
+              <div className="auth-error-alert" role="alert">
+                <i className="fa-solid fa-circle-exclamation auth-error-icon" aria-hidden />
+                <span>{err}</span>
+              </div>
+            )}
+            <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: 16 }} disabled={loading}>
+              {loading ? <i className="fa-solid fa-spinner fa-spin" /> : null} {t('auth.validate')}
+            </button>
+            <button type="button" className="btn btn-outline" style={{ width: '100%', marginTop: 10 }} onClick={resendOtp}>
+              {t('auth.resendOtp')}
+            </button>
           </form>
         ) : (
           <div style={{ textAlign: 'center', padding: '8px 0' }}>

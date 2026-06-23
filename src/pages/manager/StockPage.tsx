@@ -148,6 +148,73 @@ function movementTypeVariant(t: string): 'in' | 'out' | 'return' | 'other' {
   return 'other';
 }
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? '—')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function printSupplierReceipt(batch: StockBatchResponse, locale: string, targetWindow?: Window | null) {
+  const isFr = locale === 'fr';
+  const total = Number(batch.quantityReceived ?? 0) * Number(batch.costPerUnit ?? 0);
+  const money = Number.isFinite(total)
+    ? new Intl.NumberFormat(isFr ? 'fr-FR' : 'en-US', {
+        style: 'currency',
+        currency: 'RWF',
+        currencyDisplay: 'narrowSymbol',
+        maximumFractionDigits: 0,
+      }).format(total)
+    : '—';
+  const w = targetWindow ?? window.open('', '_blank', 'width=760,height=900');
+  if (!w) return;
+  w.document.write(`
+    <!doctype html>
+    <html>
+      <head>
+        <title>${isFr ? 'Recu fournisseur' : 'Supplier receipt'} ${escapeHtml(batch.batchNumber)}</title>
+        <style>
+          body { font-family: Arial, sans-serif; margin: 32px; color: #12301f; }
+          .header { border-bottom: 3px solid #166534; padding-bottom: 14px; margin-bottom: 22px; }
+          h1 { margin: 0; font-size: 24px; }
+          .muted { color: #64748b; font-size: 13px; }
+          table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+          td, th { border: 1px solid #d1d5db; padding: 10px; text-align: left; }
+          th { background: #f0fdf4; }
+          .total { margin-top: 18px; font-size: 18px; font-weight: 800; text-align: right; }
+          .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 70px; }
+          .line { border-top: 1px solid #111827; padding-top: 8px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>GITERA SAFARI Ltd - TimberTrace IT</h1>
+          <div class="muted">${isFr ? 'Recu de reception fournisseur' : 'Supplier goods receipt'}</div>
+        </div>
+        <p><strong>${isFr ? 'Recu no' : 'Receipt #'}</strong>: ${escapeHtml(batch.batchNumber)}</p>
+        <p><strong>${isFr ? 'Date' : 'Date'}</strong>: ${escapeHtml(batch.receivedDate)}</p>
+        <table>
+          <tr><th>${isFr ? 'Fournisseur' : 'Supplier'}</th><td>${escapeHtml(batch.supplierName ?? batch.supplierId)}</td></tr>
+          <tr><th>${isFr ? 'Produit' : 'Product'}</th><td>${escapeHtml(batch.woodProductName ?? batch.woodProductId)}</td></tr>
+          <tr><th>${isFr ? 'Quantite amenee' : 'Quantity supplied'}</th><td>${escapeHtml(batch.quantityReceived)}</td></tr>
+          <tr><th>${isFr ? 'Cout unitaire' : 'Unit cost'}</th><td>${escapeHtml(batch.costPerUnit)}</td></tr>
+          <tr><th>${isFr ? 'Emplacement' : 'Storage location'}</th><td>${escapeHtml(batch.storageLocation)}</td></tr>
+          <tr><th>${isFr ? 'Notes' : 'Notes'}</th><td>${escapeHtml(batch.notes)}</td></tr>
+        </table>
+        <div class="total">${isFr ? 'Total estime' : 'Estimated total'}: ${escapeHtml(money)}</div>
+        <div class="signatures">
+          <div class="line">${isFr ? 'Signature fournisseur' : 'Supplier signature'}</div>
+          <div class="line">${isFr ? 'Reception par GITERA SAFARI' : 'Received by GITERA SAFARI'}</div>
+        </div>
+        <script>window.print();</script>
+      </body>
+    </html>
+  `);
+  w.document.close();
+}
+
 export function StockPage() {
   const { t, locale } = useI18n();
   const loc = locale === 'fr' ? 'fr-FR' : 'en-US';
@@ -426,7 +493,7 @@ export function StockPage() {
       return;
     }
     try {
-      await api.receiveStockBatch({
+      const saved = await api.receiveStockBatch({
         woodProductId: Number(form.woodProductId),
         supplierId: Number(form.supplierId),
         quantityReceived: String(qty),
@@ -439,6 +506,11 @@ export function StockPage() {
       closeModal();
       setTab('list');
       setForm(defaultReceiveForm());
+      setToast(
+        isFr
+          ? `Reception enregistree (${saved.batchNumber ?? 'lot'}).`
+          : `Receipt saved (${saved.batchNumber ?? 'batch'}).`,
+      );
       load();
     } catch (ex) {
       setErr(apiErrorMessage(ex));
@@ -498,6 +570,22 @@ export function StockPage() {
       setErr(isFr ? 'Selectionnez un fournisseur.' : 'Select supplier.');
       return;
     }
+    if (mode === 'send') {
+      const supplier = suppliers.find((s) => s.id === supplierId);
+      const email = (supplier?.email ?? '').trim();
+      if (!email) {
+        setErr(
+          isFr
+            ? 'Ce fournisseur n\'a pas d\'adresse e-mail. Ajoutez un e-mail dans la fiche fournisseur.'
+            : 'This supplier has no email address. Add an email in the supplier profile.',
+        );
+        return;
+      }
+    }
+    if (!ruptureDesiredDate) {
+      setErr(isFr ? 'Indiquez la date de livraison souhaitee.' : 'Enter the requested delivery date.');
+      return;
+    }
     const items = selectedRuptureIds.map((id) => ({
       stockBatchId: id,
       requestedQuantity: Number(ruptureRequestedQty[id] || '0'),
@@ -521,7 +609,12 @@ export function StockPage() {
       };
       if (mode === 'send') {
         await api.createRestockAndSend(payload);
-        setToast(isFr ? 'Demande de reapprovisionnement envoyee au fournisseur.' : 'Restock request sent to supplier.');
+        const supplier = suppliers.find((s) => s.id === supplierId);
+        setToast(
+          isFr
+            ? `Demande envoyee par e-mail a ${supplier?.name ?? 'le fournisseur'}.`
+            : `Request emailed to ${supplier?.name ?? 'supplier'}.`,
+        );
       } else {
         await api.createRestockDraft(payload);
         setToast(isFr ? 'Demande de reapprovisionnement en brouillon enregistree.' : 'Restock request saved as draft.');
@@ -1382,7 +1475,11 @@ export function StockPage() {
                             try {
                               await api.sendRestockDraft(d.id);
                               await loadDrafts();
-                              setToast(isFr ? 'Brouillon envoye au fournisseur.' : 'Draft sent to supplier.');
+                              setToast(
+                                isFr
+                                  ? `Brouillon envoye par e-mail a ${d.supplierName ?? 'le fournisseur'}.`
+                                  : `Draft emailed to ${d.supplierName ?? 'supplier'}.`,
+                              );
                             } catch (e) {
                               setErr(apiErrorMessage(e));
                             }
@@ -1669,6 +1766,10 @@ export function StockPage() {
               <div className="inventory-modal__footer">
                 <button type="button" className="btn btn-outline" onClick={closeModal}>
                   {t('stock.close')}
+                </button>
+                <button type="button" className="btn btn-outline" onClick={() => printSupplierReceipt(selectedBatch, locale)}>
+                  <i className="fa-solid fa-receipt" style={{ marginRight: 8 }} />
+                  {isFr ? 'Imprimer reçu' : 'Print receipt'}
                 </button>
                 <ManagerPerm module="STOCK" action="edit">
                   <button type="button" className="btn btn-primary" onClick={() => openEdit(selectedBatch)}>

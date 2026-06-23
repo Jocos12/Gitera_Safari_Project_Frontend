@@ -38,6 +38,7 @@ import type {
   PaymentResponse,
   PaymentSummaryResponse,
   StockBatchResponse,
+  BatchLifecycleResponse,
   StockDashboardPayload,
   StockMovement,
   StockSummaryResponse,
@@ -510,6 +511,11 @@ export async function stockMovements(batchId: number, page = 0, size = 20) {
   const { data } = await api.get<PageResponse<StockMovement>>('/api/v1/manager/stock/movements', {
     params: { batchId, page, size },
   });
+  return data;
+}
+
+export async function getBatchFullLifecycle(batchId: number) {
+  const { data } = await api.get<BatchLifecycleResponse>(`/api/v1/traceability/${batchId}/full-lifecycle`);
   return data;
 }
 

@@ -178,7 +178,10 @@ export function ReportAdvancedFilters({
   useEffect(() => {
     let cancelled = false;
     const needProducts =
-      category === 'stock-movements' || category === 'stock-batches' || category === 'products';
+      category === 'stock-movements' ||
+      category === 'stock-batches' ||
+      category === 'products' ||
+      category === 'price-changes';
     const needCustomers =
       category === 'payments' ||
       category === 'sales-orders' ||
@@ -359,6 +362,23 @@ export function ReportAdvancedFilters({
         )}
 
         {category === 'products' && (
+          <div className="reports-advanced-filters__field">
+            <label>{t('reports.filter.product')}</label>
+            <select
+              value={value.productId}
+              onChange={(e) => patch({ productId: e.target.value })}
+            >
+              <option value="">{t('reports.filter.allProducts')}</option>
+              {products.map((p) => (
+                <option key={p.id} value={String(p.id)}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {category === 'price-changes' && (
           <div className="reports-advanced-filters__field">
             <label>{t('reports.filter.product')}</label>
             <select
